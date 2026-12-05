@@ -1,132 +1,66 @@
 
+# St. Maria Assumpta Pakem Church Website
 
-\# St. Maria Assumpta Pakem – Church Profile Website
+Official digital profile website of St. Maria Assumpta Catholic Church, Pakem, Indonesia.
 
+## Overview
 
+This project is a standalone HTML-based website developed to establish the digital presence of St. Maria Assumpta Catholic Church.
 
-A digital profile website for St. Maria Assumpta Catholic Church, located in Pakem, Indonesia.
+The website provides an accessible online platform for visitors to explore information about the parish.
 
+It is designed as a lightweight static website that can be served directly through a web server without requiring a backend application or database.
 
+## Technology Stack
 
-\## About
+- HTML5
+- Nginx (Web Server)
 
+## Features
 
+- Standalone HTML implementation.
+- Lightweight static website.
+- No backend or database dependencies.
+- Accessible through modern web browsers.
+- Deployed and publicly accessible online.
 
-This project is a static website developed to establish and support the digital presence of St. Maria Assumpta Catholic Church.
+## Getting Started
 
+### Run Locally
 
+1. Clone the repository:
 
-It provides an online platform for presenting church information and making parish-related information more accessible to visitors.
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/gereja-maria-assumpta-pakem.git
+   ```
 
+2. Open the project directory.
+3. Open `index.html` in your web browser.
 
+### Deployment
 
-The website is built using HTML and deployed through an Nginx web server.
+The website is deployed using Nginx.
 
+To deploy your own instance, configure Nginx to serve the directory containing `index.html` as a static website.
 
-
-\## Features
-
-
-
-\- Static HTML-based website.
-
-\- Browser-accessible church profile.
-
-\- Lightweight deployment using Nginx.
-
-\- Accessible through the internet.
-
-
-
-\## Technology
-
-
-
-\- HTML5
-
-\- Nginx
-
-
-
-\## Getting Started
-
-
-
-\### Run Locally
-
-
-
-1\. Clone this repository:
-
-
-
-&#x20;  ```bash
-
-&#x20;  git clone https://github.com/YOUR\_USERNAME/gereja-maria-assumpta-pakem.git
-
-&#x20;  ```
-
-
-
-2\. Open the project directory.
-
-3\. Open `index.html` in your preferred web browser.
-
-
-
-\### Deployment
-
-
-
-The website is deployed using Nginx as a static website.
-
-
-
-To deploy it on an Nginx server, place the HTML files in the configured web root directory and configure the server to serve `index.html`.
-
-
-
-\## Project Status
-
-
+## Project Status
 
 Completed and deployed.
 
-
-
-\## Contributions
-
-
+## Contributions
 
 Suggestions, improvements, and bug reports are welcome.
 
+Please open an issue to discuss significant changes before submitting modifications.
 
+## Maintainer
 
-Please open an issue before proposing major changes.
+Project maintained by its author.
 
-
-
-\## Maintainer
-
-
-
-Maintained by the project author.
-
-
-
-\## Acknowledgements
-
-
+## Acknowledgements
 
 Developed with assistance from AI-powered development tools, including ChatGPT and Claude.
 
+---
 
-
-\---
-
-
-
-Created to support the digital presence of St. Maria Assumpta Pakem Catholic Church.
-
-
-
+Developed to support the digital presence of St. Maria Assumpta Pakem Catholic Church.
