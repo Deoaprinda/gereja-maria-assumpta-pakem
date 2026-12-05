@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gereja Santa Maria Assumpta Pakem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DESIGN SYSTEM & VARIABLES --- */
+        :root {
+            --bg-dark: #0a0e14; 
+            --text-light: #f4f7f6;
+            --text-muted: #a0a5b0;
+            --accent-orange: #ff5a36;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+        }
+
+        /* TEMA TERANG (LIGHT MODE) */
+        body.light-theme {
+            --bg-dark: #f0f2f5; 
+            --text-light: #0a0e14;
+            --text-muted: #4a4f58;
+            --card-bg: #ffffff;
+            --card-border: rgba(0, 0, 0, 0.1);
+        }
+
+        /* MODE RAMAH BUTA WARNA (COLOR BLIND FRIENDLY) */
+        body.color-blind-mode {
+            --accent-orange: #0066ff; 
+        }
+
+        /* KURSOR STANDAR OVERRIDE */
+        body.default-cursor, 
+        body.default-cursor * {
+            cursor: auto !important;
+        }
+        body.default-cursor .custom-cursor {
+            display: none !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        @media (min-width: 769px) {
+            * {
+                cursor: none !important;
+            }
+            .map-wrapper, .map-wrapper *, .interactive-video-card, .interactive-video-card * {
+                cursor: auto !important;
+            }
+            .overlay, .overlay * {
+                cursor: auto !important;
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 100%; 
+            transition: font-size 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Open Sans', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 30px;
+            position: relative;
+            z-index: 2; 
+        }
+
+        .custom-cursor {
+            width: 22px;
+            height: 22px;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            position: fixed;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            z-index: 99999; 
+            mix-blend-mode: difference; 
+            transform: translate3d(-50%, -50%, 0);
+            transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+            display: none;
+            box-shadow: 0 0 15px rgba(255, 90, 54, 0.5);
+        }
+
+        @media (min-width: 769px) {
+            .custom-cursor { display: block; }
+        }
+
+        .custom-cursor.hovered {
+            width: 65px;
+            height: 65px;
+            background: #ffffff;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+        }
+
+        header {
+            padding: 25px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: rgba(10, 14, 20, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            transition: background-color 0.4s ease;
+        }
+
+        body.light-theme header {
+            background: rgba(240, 242, 245, 0.7);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+        }
+
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        nav {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 30px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            position: relative;
+            z-index: 2;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 10px 22px;
+            display: inline-block;
+            border-radius: 20px;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--text-light);
+        }
+
+        .nav-indicator {
+            position: absolute;
+            height: calc(100% - 12px);
+            background: var(--text-light);
+            border-radius: 25px;
+            top: 6px;
+            left: 6px;
+            z-index: 1;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+            opacity: 0;
+            width: 0;
+        }
+
+        .hamburger-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-light);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger-btn:hover {
+            background: var(--text-light);
+            color: var(--bg-dark);
+            border-color: var(--text-light);
+            transform: scale(1.05);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            z-index: 9999;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .menu-content {
+            background: var(--bg-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 32px;
+            padding: 50px;
+            width: 420px;
+            max-width: 90%;
+            position: relative;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+        }
+
+        .overlay.active .menu-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--accent-orange);
+            color: #ffffff;
+            border-color: var(--accent-orange);
+        }
+
+        .overlay-links {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+        }
+
+        .overlay-links li {
+            margin-bottom: 18px;
+        }
+
+        .overlay-links li a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 1.6rem;
+            font-family: 'Playfair Display', serif !important;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+
+        .overlay-links li a span {
+            font-size: 1.2rem;
+            color: var(--accent-orange);
+            transition: transform 0.3s ease;
+        }
+
+        .overlay-links li a:hover {
+            color: var(--accent-orange);
+            padding-left: 8px;
+        }
+
+        .overlay-links li a:hover span {
+            transform: translate(4px, -4px);
+        }
+
+        .reveal-container {
+            overflow: hidden;
+            display: block;
+        }
+
+        .reveal-text {
+            transform: translateY(100%);
+            animation: textRevealAnimation 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+
+        @keyframes textRevealAnimation {
+            to { transform: translateY(0); }
+        }
+
+        section {
+            padding: 140px 0 !important;
+            width: 100%;
+            background-color: transparent;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 3.2rem;
+            font-weight: 900;
+            margin-bottom: 45px;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            opacity: 1;
+            transform: translateY(0);
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 0;
+            width: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent);
+            animation: slideUnderline 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes slideUnderline {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @supports (animation-timeline: view()) {
+            .section-title {
+                animation: scrollReveal linear both;
+                animation-timeline: view();
+                animation-range: entry 10% cover 40%;
+            }
+        }
+
+        @keyframes scrollReveal {
+            from {
+                opacity: 0;
+                transform: translateY(60px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .hero-section {
+            min-height: 80vh;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 50px;
+            align-items: center;
+            padding-top: 180px !important;
+        }
+
+        .hero-text h1 {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 4.8rem;
+            line-height: 1.1;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: -1px;
+            color: var(--text-light);
+        }
+
+        .hero-text p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            text-align: justify;
+            margin-bottom: 20px;
+            max-width: 90%;
+            transition: all 0.3s ease;
+        }
+
+        .hero-text p:hover {
+            color: var(--text-light);
+            transform: translateX(5px);
+        }
+
+        .interactive-video-card {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 12px;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .interactive-video-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-color: var(--accent-orange);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 16px;
+            transform: translateZ(30px);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .slider-header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+        }
+
+        .slider-controls {
+            display: flex;
+            gap: 16px;
+        }
+
+        .slider-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            background: transparent;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slider-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            z-index: -1;
+            transform: scale(0);
+            transition: transform 0.3s ease;
+        }
+
+        .slider-btn:hover::before {
+            transform: scale(1);
+        }
+
+        .slider-btn:hover {
+            background: var(--text-light);
+            color: var(--bg-dark);
+            border-color: var(--text-light);
+            transform: scale(1.08) rotate(5deg);
+        }
+
+        .slider-viewport {
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 10px 0 30px 0;
+            scrollbar-width: none;
+        }
+
+        .slider-viewport::-webkit-scrollbar {
+            display: none;
+        }
+
+        .slide-card {
+            flex: 0 0 calc(50% - 15px);
+            min-width: calc(50% - 15px);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 30px;
+            border-radius: 24px;
+            transition: border-color 0.3s, transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-card:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .slide-card .tag {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-orange);
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .slide-card h4 {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            color: var(--text-light);
+        }
+
+        .slide-card p {
+            color: var(--text-muted);
+            line-height: 1.65;
+            font-size: 0.98rem;
+        }
+
+        .misa-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .misa-table th, .misa-table td {
+            padding: 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .misa-table th {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 1.3rem;
+            color: var(--text-light);
+            font-weight: 700;
+        }
+
+        .misa-table td {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            transition: color 0.3s, transform 0.3s;
+        }
+
+        .misa-table tr {
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        .misa-table tr:hover {
+            background-color: var(--card-bg);
+        }
+
+        .misa-table tr:hover td {
+            color: var(--text-light);
+            transform: translateX(3px);
+        }
+
+        .reminder-btn {
+            background: transparent;
+            border: 1px solid var(--accent-orange);
+            color: var(--accent-orange);
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reminder-btn:hover {
+            background: var(--accent-orange);
+            color: #ffffff;
+            transform: scale(1.08);
+        }
+
+        .reminder-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: var(--bg-dark);
+            border: 1px solid var(--accent-orange);
+            border-radius: 20px;
+            padding: 40px;
+            z-index: 9998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+            max-width: 350px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .reminder-modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .reminder-modal h3 {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: var(--accent-orange);
+        }
+
+        .reminder-modal p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .reminder-modal-close {
+            background: var(--accent-orange);
+            color: #ffffff;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .earth-btn-container {
+            margin: 40px 0 60px 0;
+        }
+
+        .btn-earth {
+            display: inline-flex;
+            align-items: center;
+            background: transparent;
+            text-decoration: none;
+            gap: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .btn-earth:hover {
+            transform: translateX(5px);
+        }
+
+        .btn-earth .circle-wrapper {
+            width: 64px;
+            height: 64px;
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: var(--card-bg);
+            transition: border-color 0.4s ease, transform 0.3s ease;
+        }
+
+        .btn-earth .circle-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+        }
+
+        .btn-earth .circle-wrapper span {
+            font-size: 1.4rem;
+            color: var(--accent-orange);
+            position: relative;
+            z-index: 2;
+            display: inline-block;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s ease;
+        }
+
+        .btn-earth .text-reveal-frame {
+            height: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .btn-earth .text-reveal-frame .text-track {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        .btn-earth .text-reveal-frame .text-track span {
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            line-height: 24px;
+            text-transform: uppercase;
+        }
+
+        .btn-earth .text-reveal-frame .text-track .primary-text {
+            color: var(--text-light);
+        }
+
+        .btn-earth .text-reveal-frame .text-track .secondary-text {
+            color: var(--accent-orange);
+        }
+
+        .btn-earth:hover .circle-wrapper {
+            border-color: var(--accent-orange);
+            transform: scale(1.1);
+        }
+
+        .btn-earth:hover .circle-wrapper::before {
+            transform: translateY(-100%);
+            border-radius: 0;
+        }
+
+        .btn-earth:hover .circle-wrapper span {
+            color: #ffffff;
+            transform: rotate(-45deg) scale(1.2);
+        }
+
+        .btn-earth:hover .text-reveal-frame .text-track {
+            transform: translateY(-24px);
+        }
+
+        .map-wrapper {
+            width: 100%;
+            height: 600px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .map-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* --- WILAYAH & LINGKUNGAN GRID CARDS --- */
+        .wilayah-container {
+            margin-top: 80px;
+        }
+        
+        .wilayah-header {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 2.2rem;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .wilayah-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .wilayah-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wilayah-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 0;
+            background: var(--accent-orange);
+            transition: height 0.4s ease;
+        }
+        
+        .wilayah-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 90, 54, 0.3);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .wilayah-card:hover::before {
+            height: 100%;
+        }
+        
+        .wilayah-card h4 {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 1.5rem;
+            color: var(--accent-orange);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .wilayah-card h4::after {
+            content: '→';
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .wilayah-card:hover h4::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .lingkungan-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .lingkungan-list li {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .lingkungan-list li::before {
+            content: '•';
+            color: var(--card-border);
+            position: absolute;
+            left: 0;
+            font-size: 1.5rem;
+            line-height: 1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .wilayah-card:hover .lingkungan-list li {
+            color: var(--text-light);
+            transform: translateX(5px);
+        }
+        
+        .wilayah-card:hover .lingkungan-list li::before {
+            color: var(--accent-orange);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+
+        .stat-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-10px);
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--accent-orange);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .contact-box {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 45px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-box:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-8px);
+        }
+
+        .contact-box h3 {
+            font-family: 'Playfair Display', serif !important;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+
+        .contact-box p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+            transition: color 0.3s ease;
+        }
+
+        footer {
+            padding: 60px 0;
+            border-top: 1px solid var(--card-border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- STYLING PANEL AKSESIBILITAS --- */
+        .a11y-trigger {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            color: #ffffff;
+            border: none;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            z-index: 10001;
+            transition: transform 0.3s ease;
+        }
+
+        .a11y-trigger:hover {
+            transform: scale(1.1);
+        }
+
+        .a11y-panel {
+            position: fixed;
+            bottom: 95px;
+            right: 30px;
+            width: 320px;
+            background: var(--bg-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            z-index: 10000;
+            transform: translateY(20px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .a11y-panel.active {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .a11y-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .a11y-header h3 {
+            font-family: 'Playfair Display', serif !important;
+            color: var(--text-light);
+            font-size: 1.3rem;
+        }
+
+        .a11y-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .a11y-item {
+            margin-bottom: 20px;
+        }
+
+        .a11y-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .a11y-item label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .a11y-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-light);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .a11y-btn.active {
+            background: var(--accent-orange);
+            color: #ffffff;
+            border-color: var(--accent-orange);
+        }
+
+        .a11y-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .a11y-group .a11y-btn {
+            flex: 1;
+        }
+
+        @media (max-width: 900px) {
+            .hero-section, .contact-grid { grid-template-columns: 1fr; }
+            .hero-text h1 { font-size: 3.2rem; }
+            .slide-card { flex: 0 0 100%; min-width: 100%; }
+            .map-wrapper { height: 450px; }
+            .section-title { font-size: 2.6rem; }
+            section { padding: 100px 0 !important; }
+            .stats-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 0; }
+            .navbar { flex-direction: row; justify-content: space-between; }
+            nav { display: none; }
+            .section-title { font-size: 2.2rem; }
+            .misa-table th, .misa-table td { padding: 16px; }
+            .hero-section { padding-top: 140px !important; }
+            .stats-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <a href="#" class="logo hover-target">
+                    <img src="logo.png" alt="Logo Paroki Pakem">
+                    <span>Santa Maria Assumpta Pakem.</span>
+                </a>
+                <div class="nav-wrapper">
+                    <nav id="mainNav">
+                        <div class="nav-indicator" id="navIndicator"></div>
+                        <ul>
+                            <li><a href="#profil" class="hover-target">Profil</a></li>
+                            <li><a href="#informasi" class="hover-target">Informasi</a></li>
+                            <li><a href="#jadwal" class="hover-target">Jadwal</a></li>
+                            <li><a href="#peta" class="hover-target">Peta</a></li>
+                            <li><a href="#kontak" class="hover-target">Kontak</a></li>
+                        </ul>
+                    </nav>
+                    <button class="hamburger-btn hover-target" id="openMenu" aria-label="Buka Menu">☰</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="overlay" id="menuOverlay">
+        <div class="menu-content">
+            <button class="close-btn" id="closeMenu" aria-label="Tutup Menu">✕</button>
+            <ul class="overlay-links">
+                <li><a href="#profil" class="overlay-item">Profil <span>↗</span></a></li>
+                <li><a href="#informasi" class="overlay-item">Informasi <span>↗</span></a></li>
+                <li><a href="#jadwal" class="overlay-item">Jadwal <span>↗</span></a></li>
+                <li><a href="#peta" class="overlay-item">Peta <span>↗</span></a></li>
+                <li><a href="#kontak" class="overlay-item">Kontak <span>↗</span></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="reminder-modal" id="reminderModal">
+        <h3>✓ Pengingat Tersimpan</h3>
+        <p id="reminderText">Kami akan mengingatkan Anda tentang jadwal Misa ini.</p>
+        <button class="reminder-modal-close" id="reminderModalClose">Tutup</button>
+    </div>
+
+    <main>
+        <section id="profil">
+            <div class="container">
+                <div class="hero-section">
+                    <div class="hero-text">
+                        <div class="reveal-container">
+                            <h1 class="reveal-text hover-target">Rumah Iman.<br><span style="color: var(--accent-orange);">Menyegarkan</span> Jiwa.</h1>
+                        </div>
+                        <p class="hover-target">Romo Romans, SJ mendirikan Gereja Santa Maria Assumpta Pakem pada tahun 1956. Berada di kawasan sejuk lereng Gunung Merapi, Sleman, Yogyakarta, paroki ini melayani komunitas umat Katolik secara dinamis dengan memadukan keluhuran budaya Jawa serta spiritualitas iman Kristiani.</p>
+                        <p class="hover-target">Gereja Pakem merawat ikon rohani yang sangat terkenal, yaitu Sumur Kitiran Mas. Umat menggali sumur penyejuk ini secara gotong royong pada tahun 1985 tepat di bawah kaki patung Bunda Maria sebagai ruang ziarah batin untuk mencari keheningan dan pengharapan.</p>
+                    </div>
+                    
+                    <div class="interactive-video-card" id="tiltVideo">
+                        <div class="video-wrapper">
+                            <iframe src="https://www.youtube.com/embed/iIqXEm3pyG0" allowfullscreen loading="lazy"></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-item hover-target">
+                        <div class="stat-number" data-target="0">70</div>
+                        <div class="stat-label">Tahun Melayani</div>
+                    </div>
+                    <div class="stat-item hover-target">
+                        <div class="stat-number" data-target="3500">3500</div>
+                        <div class="stat-label">Umat Aktif</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="informasi">
+            <div class="container">
+                <div class="slider-header-container">
+                    <h2 class="section-title hover-target">Informasi<br>Mendatang.</h2>
+                    <div class="slider-controls">
+                        <button class="slider-btn hover-target" id="slidePrev" aria-label="Geser Kiri">←</button>
+                        <button class="slider-btn hover-target" id="slideNext" aria-label="Geser Kanan">→</button>
+                    </div>
+                </div>
+                
+                <div class="slider-viewport" id="sliderViewport">
+                    <div style="padding: 20px; color: var(--text-muted);">Memuat informasi terbaru paroki...</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="jadwal">
+            <div class="container">
+                <h2 class="section-title hover-target">Jadwal Perayaan<br>Ekaristi.</h2>
+                <table class="misa-table hover-target">
+                    <thead>
+                        <tr>
+                            <th>Hari</th>
+                            <th>Waktu (WIB)</th>
+                            <th>Keterangan Perayaan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Sabtu Sore</td>
+                            <td>16.30</td>
+                            <td>Misa Mingguan</td>
+                            <td><button class="reminder-btn" data-schedule="Sabtu 16.30">Ingatkan</button></td>
+                        </tr>
+                        <tr>
+                            <td>Minggu Pagi I</td>
+                            <td>06.00</td>
+                            <td>Misa Mingguan</td>
+                            <td><button class="reminder-btn" data-schedule="Minggu 06.00">Ingatkan</button></td>
+                        </tr>
+                        <tr>
+                            <td>Minggu Pagi II</td>
+                            <td>08.00</td>
+                            <td>Misa Mingguan</td>
+                            <td><button class="reminder-btn" data-schedule="Minggu 08.00">Ingatkan</button></td>
+                        </tr>
+                        <tr>
+                            <td>Minggu Sore</td>
+                            <td>17.00</td>
+                            <td>Misa Mingguan </td>
+                            <td><button class="reminder-btn" data-schedule="Harian 05.30">Ingatkan</button></td>
+                        </tr>
+                        <tr>
+                            <td>Misa Harian</td>
+                            <td>06.00</td>
+                            <td>Senin sampai Sabtu Pagi rutin</td>
+                            <td><button class="reminder-btn" data-schedule="Harian 05.30">Ingatkan</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="peta">
+            <div class="container">
+                <h2 class="section-title hover-target">Wilayah & Batas<br>Geografis.</h2>
+                <p style="color: var(--text-muted); line-height: 1.7; max-width: 700px;" class="hover-target">
+                    Gereja Pakem memetakan batas wilayah pelayanan pastoral secara mendalam. Anda bisa menjelajahi peta interaktif 3D melalui Google Earth atau melihat pratinjau langsung di bawah ini:
+                </p>
+
+                <div class="earth-btn-container">
+                    <a href="#" target="_blank" class="btn-earth hover-target">
+                        <div class="circle-wrapper">
+                            <span>→</span>
+                        </div>
+                        <div class="text-reveal-frame">
+                            <div class="text-track">
+                                <span class="primary-text">Jelajahi 3D Google Earth</span>
+                                <span class="secondary-text">Buka Peta Interaktif ↗</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="map-wrapper">
+                    <iframe src="https://www.google.com/maps/d/embed?mid=1PCVcmpdM2herUfZyOh_VE-FBJ9fqk2U&ehbc=2E312F&noprof=1" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+                
+                <!-- BAGIAN WILAYAH & LINGKUNGAN BARU -->
+                <div class="wilayah-container">
+                    <h3 class="wilayah-header hover-target">Daftar Wilayah & Lingkungan</h3>
+                    <div class="wilayah-grid">
+                        
+                        <div class="wilayah-card hover-target">
+                            <h4>Wilayah Yusuf</h4>
+                            <ul class="lingkungan-list">
+                                <li>Lingkungan Yohanes Berchman</li>
+                                <li>Lingkungan Ubaldus</li>
+                                <li>Lingkungan Lucia</li>
+                                <li>Lingkungan Thomas</li>
+                                <li>Lingkungan Philipus</li>
+                                <li>Lingkungan Mateas</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="wilayah-card hover-target">
+                            <h4>Wilayah Bartolomeus</h4>
+                            <ul class="lingkungan-list">
+                                <li>Lingkungan Mikael</li>
+                                <li>Lingkungan Rafael</li>
+                                <li>Lingkungan Gabriel</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="wilayah-card hover-target">
+                            <h4>Wilayah Ignatius</h4>
+                            <ul class="lingkungan-list">
+                                <li>Lingkungan Yohanes</li>
+                                <li>Lingkungan Lukas</li>
+                                <li>Lingkungan Matius</li>
+                                <li>Lingkungan Markus</li>
+                                <li>Lingkungan Theodorus</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="wilayah-card hover-target">
+                            <h4>Wilayah Agatha</h4>
+                            <ul class="lingkungan-list">
+                                <li>Lingkungan Maria</li>
+                                <li>Lingkungan Anastasia</li>
+                                <li>Lingkungan Theresia</li>
+                                <li>Lingkungan Agnes</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="wilayah-card hover-target">
+                            <h4>Wilayah Laurentius</h4>
+                            <ul class="lingkungan-list">
+                                <li>Lingkungan Fransiskus Asisi</li>
+                                <li>Lingkungan Titus</li>
+                                <li>Lingkungan Timotius</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="wilayah-card hover-target">
+                            <h4>Wilayah Agustinus</h4>
+                            <ul class="lingkungan-list">
+                                <li>Lingkungan Paulus</li>
+                                <li>Lingkungan Petrus</li>
+                                <li>Lingkungan Yohanes Bosco</li>
+                                <li>Lingkungan Ludwig</li>
+                            </ul>
+                        </div>
+                        
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="kontak">
+            <div class="container">
+                <h2 class="section-title hover-target">Hubungi<br>Sekretariat.</h2>
+                <div class="contact-grid hover-target">
+                    <div class="contact-box">
+                        <h3>Lokasi & Jam Kerja</h3>
+                        <p>Jl. Kaliurang Km. 17, Pakembinangun, Pakem, Sleman, Daerah Istimewa Yogyakarta 55582</p>
+                        <p style="margin-top: 15px;">Selasa - Minggu: 08.00 - 15.00 WIB</p>
+                        <p>Senin & Libur Nasional: Tutup</p>
+                    </div>
+                    <div class="contact-box">
+                        <h3>Saluran Komunikasi</h3>
+                        <p>Telepon: (0274) 895114</p>
+                        <p>Email: sekretariat@gerejapakem.org</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 Paroki Santa Maria Assumpta Pakem. Engineered with Creative Dark Fluid Style.</p>
+        </div>
+    </footer>
+
+    <!-- STRUKTUR MENU AKSESIBILITAS -->
+    <button class="a11y-trigger hover-target" id="a11yTrigger" aria-label="Buka Menu Aksesibilitas">
+        ♿
+    </button>
+
+    <div class="a11y-panel" id="a11yPanel">
+        <div class="a11y-header">
+            <h3>Menu Aksesibilitas</h3>
+            <button class="a11y-close hover-target" id="a11yClose">×</button>
+        </div>
+        <div class="a11y-body">
+            
+            <div class="a11y-item">
+                <label>Ukuran Teks</label>
+                <div class="a11y-group">
+                    <button class="a11y-btn hover-target" id="btnTextDec">A-</button>
+                    <button class="a11y-btn hover-target" id="btnTextReset">Normal</button>
+                    <button class="a11y-btn hover-target" id="btnTextInc">A+</button>
+                </div>
+            </div>
+
+            <div class="a11y-item">
+                <label>Kursor</label>
+                <button class="a11y-btn hover-target" id="btnCursorToggle">Gunakan Kursor Biasa</button>
+            </div>
+
+            <div class="a11y-item">
+                <label>Tema Tampilan</label>
+                <button class="a11y-btn hover-target" id="btnThemeToggle">Ganti Mode Terang</button>
+            </div>
+
+            <div class="a11y-item">
+                <label>Spektrum Warna</label>
+                <button class="a11y-btn hover-target" id="btnColorBlind">Mode Buta Warna (Biru)</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="custom-cursor" id="cursor"></div>
+
+    <script>
+        // --- KONFIGURASI API GOOGLE SHEETS ---
+        const GOOGLE_SHEET_API = 'https://script.google.com/macros/s/AKfycbz3m2Y3ao2Cajqa69J3k7p5j3qSMJd6JdJRWQpwan9ilWnDpRRh367_5KEWOl39TZGS/exec';
+
+        // --- LOGIKA PANEL AKSESIBILITAS ---
+        const a11yTrigger = document.getElementById('a11yTrigger');
+        const a11yPanel = document.getElementById('a11yPanel');
+        const a11yClose = document.getElementById('a11yClose');
+        
+        a11yTrigger.addEventListener('click', () => {
+            a11yPanel.classList.toggle('active');
+        });
+        a11yClose.addEventListener('click', () => {
+            a11yPanel.classList.remove('active');
+        });
+
+        // Ukuran Teks
+        let currentTextZoom = 100; 
+        const htmlDoc = document.documentElement;
+        const btnTextInc = document.getElementById('btnTextInc');
+        const btnTextDec = document.getElementById('btnTextDec');
+        const btnTextReset = document.getElementById('btnTextReset');
+
+        btnTextInc.addEventListener('click', () => {
+            if (currentTextZoom < 140) {
+                currentTextZoom += 10;
+                htmlDoc.style.fontSize = currentTextZoom + '%';
+            }
+        });
+
+        btnTextDec.addEventListener('click', () => {
+            if (currentTextZoom > 80) {
+                currentTextZoom -= 10;
+                htmlDoc.style.fontSize = currentTextZoom + '%';
+            }
+        });
+
+        btnTextReset.addEventListener('click', () => {
+            currentTextZoom = 100;
+            htmlDoc.style.fontSize = '100%';
+        });
+
+        // Toggle Kursor Biasa vs Kustom
+        const btnCursorToggle = document.getElementById('btnCursorToggle');
+        let isDefaultCursor = false;
+
+        btnCursorToggle.addEventListener('click', () => {
+            isDefaultCursor = !isDefaultCursor;
+            if (isDefaultCursor) {
+                document.body.classList.add('default-cursor');
+                btnCursorToggle.classList.add('active');
+                btnCursorToggle.textContent = 'Kembalikan Kursor Interaktif';
+            } else {
+                document.body.classList.remove('default-cursor');
+                btnCursorToggle.classList.remove('active');
+                btnCursorToggle.textContent = 'Gunakan Kursor Biasa';
+            }
+        });
+
+        // Tema Terang / Gelap
+        const btnThemeToggle = document.getElementById('btnThemeToggle');
+        let isLightMode = false;
+
+        btnThemeToggle.addEventListener('click', () => {
+            isLightMode = !isLightMode;
+            if (isLightMode) {
+                document.body.classList.add('light-theme');
+                btnThemeToggle.classList.add('active');
+                btnThemeToggle.textContent = 'Kembalikan Mode Gelap';
+            } else {
+                document.body.classList.remove('light-theme');
+                btnThemeToggle.classList.remove('active');
+                btnThemeToggle.textContent = 'Ganti Mode Terang';
+            }
+        });
+
+        // Mode Buta Warna
+        const btnColorBlind = document.getElementById('btnColorBlind');
+        let isColorBlindMode = false;
+
+        btnColorBlind.addEventListener('click', () => {
+            isColorBlindMode = !isColorBlindMode;
+            if (isColorBlindMode) {
+                document.body.classList.add('color-blind-mode');
+                btnColorBlind.classList.add('active');
+                btnColorBlind.textContent = 'Kembalikan Spektrum Standar';
+            } else {
+                document.body.classList.remove('color-blind-mode');
+                btnColorBlind.classList.remove('active');
+                btnColorBlind.textContent = 'Mode Buta Warna (Biru)';
+            }
+        });
+
+        // --- ENGINE KURSOR TRACKING ---
+        const cursor = document.getElementById('cursor');
+        
+        function applyHoverEffect() {
+            const hoverTargets = document.querySelectorAll('.hover-target');
+            hoverTargets.forEach(target => {
+                target.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+                target.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+            });
+        }
+
+        if (cursor) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate3d(-50%, -50%, 0)`;
+            });
+            applyHoverEffect();
+
+            // Proteksi iframe agar kursor tidak memblokir interaksi peta/video
+            const iframeWrappers = document.querySelectorAll('.map-wrapper, .interactive-video-card');
+            iframeWrappers.forEach(wrapper => {
+                wrapper.addEventListener('mouseenter', () => { cursor.style.opacity = '0'; });
+                wrapper.addEventListener('mouseleave', () => { cursor.style.opacity = '1'; });
+            });
+        }
+
+        // --- FETCH DATA DARI API GOOGLE SHEETS (TANPA GAMBAR) ---
+        const viewport = document.getElementById('sliderViewport');
+        if (viewport && GOOGLE_SHEET_API) {
+            fetch(GOOGLE_SHEET_API)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        viewport.innerHTML = ''; 
+                        data.forEach(info => {
+                            viewport.innerHTML += `
+                                <div class="slide-card hover-target">
+                                    <div class="tag">${info.kategori}</div>
+                                    <h4>${info.judul}</h4>
+                                    <p>${info.deskripsi}</p>
+                                </div>
+                            `;
+                        });
+                        applyHoverEffect(); 
+                    }
+                })
+                .catch(error => {
+                    viewport.innerHTML = '<div style="padding: 20px; color: var(--accent-orange);">Gagal memuat informasi otomatis. Pastikan URL Apps Script sudah benar.</div>';
+                    console.error("Gagal sinkronisasi Google Sheets:", error);
+                });
+        }
+
+        // --- MENU & INTERAKSI LAINNYA ---
+        const openBtn = document.getElementById('openMenu');
+        const closeBtn = document.getElementById('closeMenu');
+        const overlay = document.getElementById('menuOverlay');
+
+        openBtn.addEventListener('click', () => overlay.classList.add('active'));
+        closeBtn.addEventListener('click', () => overlay.classList.remove('active'));
+
+        const videoCard = document.getElementById('tiltVideo');
+        if (videoCard) {
+            videoCard.addEventListener('mousemove', (e) => {
+                const rect = videoCard.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const xc = rect.width / 2;
+                const yc = rect.height / 2;
+                const angleX = (yc - y) / yc * 12;
+                const angleY = (x - xc) / xc * 12;
+                videoCard.style.transform = `rotateX(${angleX}deg) rotateY(${angleY}deg)`;
+            });
+            videoCard.addEventListener('mouseleave', () => {
+                videoCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        }
+
+        const prevBtn = document.getElementById('slidePrev');
+        const nextBtn = document.getElementById('slideNext');
+
+        if (viewport && prevBtn && nextBtn) {
+            nextBtn.addEventListener('click', () => { 
+                viewport.scrollBy({ left: 400, behavior: 'smooth' }); 
+            });
+            prevBtn.addEventListener('click', () => { 
+                viewport.scrollBy({ left: -400, behavior: 'smooth' }); 
+            });
+        }
+    </script>
+</body>
+</html>
